@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест для двоих</title>
+<style>
+body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#ffd6e0,#d6e4ff);margin:0;min-height:100vh;display:flex;justify-content:center;padding:20px;box-sizing:border-box}
+.card{background:#fff;border-radius:20px;padding:24px;max-width:560px;width:100%;box-shadow:0 10px 30px #0002;height:fit-content}
+h1,h2{margin-top:0}button,input,textarea{font:inherit}
+.opt{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid #ddd;border-radius:12px;background:#fff;cursor:pointer;text-align:left}
+.opt:hover{border-color:#ff7aa2}.main{background:#ff5c8a;color:#fff;border:0;padding:12px 20px;border-radius:12px;cursor:pointer;margin-top:10px}
+.bar{height:8px;background:#eee;border-radius:4px;margin-bottom:16px}.bar div{height:100%;background:#ff5c8a;border-radius:4px;transition:.3s}
+textarea,input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:2px solid #ddd;margin:6px 0}
+.row{padding:10px;border-radius:10px;margin:6px 0}.ok{background:#d9f7e0}.no{background:#ffe3e3}
+</style></head><body><div class="card" id="app"></div>
+<script>
+const Q=[
+["День или ночь?",["День ☀️","Ночь 🌙"]],
+["Любимый напиток",["Кофе ☕","Чай 🍵","Сок 🧃","Газировка 🥤","Вода 💧"]],
+["Любимый цвет",["Красный","Синий","Зелёный","Чёрный","Розовый","Белый"]],
+["Любимая еда",["Пицца 🍕","Суши 🍣","Паста 🍝","Бургер 🍔","Мясо 🥩","Десерты 🍰"]],
+["Лето или зима?",["Лето 🏖️","Зима ❄️"]],
+["Море или горы?",["Море 🌊","Горы 🏔️"]],
+["Кино или сериал?",["Кино 🎬","Сериал 📺"]],
+["Дома или на улице?",["Дома 🏠","На улице 🌳"]],
+["Сладкое или солёное?",["Сладкое 🍬","Солёное 🥨"]],
+["Собаки или кошки?",["Собаки 🐶","Кошки 🐱"]],
+["Рано вставать или поздно ложиться?",["Жаворонок 🐦","Сова 🦉"]],
+["Любимое время года",["Весна","Лето","Осень","Зима"]],
+["Идеальное свидание",["Ужин в ресторане","Кино","Прогулка","Путешествие","Игры дома"]],
+["Любимая музыка",["Поп","Рок","Рэп","Электроника","Классика","Инди"]],
+["Отпуск мечты",["Пляж","Города и музеи","Природа","Активный отдых"]],
+["Сообщения или звонки?",["Сообщения 💬","Звонки 📞"]],
+["Утро начинается с…",["Кофе","Душа","Телефона","Спорта","Завтрака"]],
+["Планировать или импровизировать?",["Планировать 📅","Импровизировать 🎲"]],
+["Любимый десерт",["Мороженое 🍦","Торт","Шоколад 🍫","Фрукты 🍓","Блины 🥞"]],
+["Подарок: что лучше?",["Сюрприз 🎁","Что-то из списка желаний"]]
+];
+const app=document.getElementById('app');let name='',ans=[],i=0,other=null;
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim()))));
+function start(){app.innerHTML=`<h1>💕 Тест для двоих</h1><p>Каждый проходит тест сам, потом сравниваем ответы. Угадывать не нужно — просто выбирайте своё!</p>
+<input id="n" placeholder="Твоё имя"><button class="main" onclick="go()">Начать тест</button>
+<hr><p>Уже прошёл(ла) партнёр? Вставь его код, чтобы сравнить в конце:</p><textarea id="c" rows="2" placeholder="Код партнёра (необязательно)"></textarea>`}
+function go(){name=n.value||'Я';const c=document.getElementById('c').value;if(c){try{other=dec(c)}catch(e){alert('Код не подошёл');return}}ans=[];i=0;show()}
+function show(){if(i>=Q.length)return fin();const[q,o]=Q[i];
+app.innerHTML=`<div class="bar"><div style="width:${i/Q.length*100}%"></div></div><small>${i+1} / ${Q.length}</small><h2>${q}</h2>`+o.map((t,k)=>`<button class="opt" onclick="pick(${k})">${t}</button>`).join('')}
+function pick(k){ans.push(k);i++;show()}
+function fin(){const me={name,ans},code=enc(me);
+let h=`<h2>Готово, ${name}! 🎉</h2>`;
+if(other){let m=0;const rows=Q.map((q,k)=>{const s=other.ans[k]===ans[k];m+=s;return `<div class="row ${s?'ok':'no'}"><b>${q[0]}</b><br>${name}: ${q[1][ans[k]]}<br>${other.name}: ${q[1][other.ans[k]]}</div>`}).join('');
+h+=`<h1>Совпадение: ${Math.round(m/Q.length*100)}% 💘</h1><p>Совпало ${m} из ${Q.length}</p>`+rows}
+else h+=`<p>Отправь этот код партнёру. Он(а) пройдёт тест и вставит код на старте — вы увидите сравнение.</p><textarea rows="4" readonly onclick="this.select()">${code}</textarea><button class="main" onclick="navigator.clipboard.writeText('${code}')">Скопировать код</button>`;
+h+=`<br><button class="main" onclick="start()">Заново</button>`;app.innerHTML=h}
+start();
+</script></body></html>
